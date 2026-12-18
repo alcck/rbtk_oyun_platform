@@ -265,6 +265,9 @@
             <button onclick="goHome()" class="sb-btn px-4 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-200 font-bold flex items-center gap-2">
               <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline">Menü</span>
             </button>
+            <div id="activeGameIconWrap" class="w-12 h-12 rounded-2xl bg-slate-800 border-2 border-slate-600 flex items-center justify-center shrink-0 shadow-inner">
+              <i id="activeGameIcon" class="fa-solid fa-robot text-2xl text-cyan-400"></i>
+            </div>
             <div>
               <span id="activeGameTag" class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">Modül</span>
               <h2 id="activeGameTitle" class="text-xl sm:text-2xl font-bold text-white leading-tight">Oyun Adı</h2>
@@ -454,21 +457,24 @@
 
           <div id="ppWindCard" class="bg-slate-950 border-2 border-teal-500/50 rounded-3xl p-5 flex flex-col items-center justify-between text-center">
             <div class="w-full flex justify-between items-center mb-3">
-              <span class="text-sm font-extrabold uppercase text-teal-400">2. Rüzgar Türbini</span>
+              <span class="text-sm font-extrabold uppercase text-teal-400">2. Rüzgar Gülü (Yön)</span>
               <span id="ppWindDirBadge" class="text-xs font-bold bg-teal-400 text-slate-950 px-3 py-1 rounded-full">Rüzgar</span>
             </div>
-            <div class="h-36 w-full bg-teal-950/40 rounded-2xl relative flex items-center justify-center p-4 mb-4 border border-teal-500/30">
-              <svg id="ppTurbineVisual" viewBox="0 0 100 100" class="w-24 h-24">
-                <circle cx="50" cy="50" r="8" fill="url(#metalSilver)"/>
-                <path d="M50 42 L45 8 L55 8 Z" fill="url(#metalSilver)"/>
-                <path d="M57 54 L88 68 L83 76 Z" fill="url(#metalSilver)"/>
-                <path d="M43 54 L12 68 L17 76 Z" fill="url(#metalSilver)"/>
-              </svg>
+            <div class="h-44 w-full bg-teal-950/40 rounded-2xl relative flex items-center justify-center p-2 mb-3 border border-teal-500/30 overflow-hidden">
+              <canvas id="ppWindRoseCanvas" class="w-full h-full block"></canvas>
             </div>
-            <div class="flex gap-2 w-full">
-              <button onclick="setTurbineDir('west')" id="turb-west" class="sb-btn flex-1 rounded-2xl font-bold text-sm">Batı</button>
-              <button onclick="setTurbineDir('north')" id="turb-north" class="sb-btn flex-1 rounded-2xl font-bold text-sm">Kuzey</button>
-              <button onclick="setTurbineDir('east')" id="turb-east" class="sb-btn flex-1 rounded-2xl font-bold text-sm">Doğu</button>
+            <div class="w-full space-y-2.5">
+              <div class="flex justify-between items-center text-xs font-bold text-teal-200 px-1">
+                <span>Seçilen Yön: <strong id="ppUserWindDeg" class="text-white text-sm">270° (B)</strong></span>
+                <span class="text-amber-300"><i class="fa-solid fa-wind mr-1"></i>Esinti Kaynağı</span>
+              </div>
+              <input id="ppWindSlider" type="range" min="0" max="360" step="15" value="270" oninput="setTurbineDeg(this.value)" class="w-full sb-slider">
+              <div class="grid grid-cols-4 gap-1.5 w-full">
+                <button onclick="setTurbineDeg(0)" id="turb-north" class="sb-btn min-h-[44px] rounded-xl font-bold text-xs">K (0°)</button>
+                <button onclick="setTurbineDeg(90)" id="turb-east" class="sb-btn min-h-[44px] rounded-xl font-bold text-xs">D (90°)</button>
+                <button onclick="setTurbineDeg(180)" id="turb-south" class="sb-btn min-h-[44px] rounded-xl font-bold text-xs">G (180°)</button>
+                <button onclick="setTurbineDeg(270)" id="turb-west" class="sb-btn min-h-[44px] rounded-xl font-bold text-xs">B (270°)</button>
+              </div>
             </div>
           </div>
 
@@ -682,12 +688,12 @@
             </div>
             <div id="ghLightSensorBox" class="bg-slate-900 p-4 rounded-2xl border border-slate-700">
               <div class="flex justify-between font-bold mb-1"><span>☀️ Işık (%70-90)</span><span id="ghLightVal" class="text-amber-400 font-extrabold">45%</span></div>
-              <div class="w-full h-5 bg-slate-800 rounded-full overflow-hidden relative"><div class="absolute top-0 bottom-0 left-[70%] w-[20%] bg-emerald-500/35 border-x-2 border-emerald-400"></div><div id="ghLightBar" class="h-full bg-amber-400 transition-all" style="width: 45%"></div></div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-4 bg-slate-950 rounded-3xl p-4 border-2 border-green-500/50 flex items-center justify-center">
+          <div class="lg:col-span-4 bg-slate-950 rounded-3xl p-4 border-2 border-green-500/50 flex flex-col items-center justify-center gap-2">
             <canvas id="ghLiveCanvas" class="w-full h-72 rounded-2xl block"></canvas>
+            <div class="w-full flex items-center justify-between px-3 py-1.5 rounded-2xl bg-slate-900 border border-slate-700 text-xs font-extrabold text-cyan-300">
+              <span><i class="fa-solid fa-compass mr-1 text-amber-400"></i>Rüzgar Gülü</span>
+              <span id="ghWindRoseLabel">KUZEY-DOĞU (45°)</span>
+            </div>
           </div>
 
           <div class="lg:col-span-4 bg-slate-950 rounded-3xl p-5 border-2 border-slate-800 flex flex-col justify-between gap-3">
@@ -717,19 +723,19 @@
   <script>
     /* ==================== 0. 13 OYUN KATALOĞU ==================== */
     const gamesCatalog = [
-      { id: 'sensors', num: 1, title: 'Robotun Duyu Organları', cat: 'robotics', color: 'orange', svg: '<circle cx="32" cy="32" r="24" fill="url(#metalGold)"/><circle cx="32" cy="32" r="10" fill="#0f172a"/><circle cx="29" cy="29" r="3" fill="#fff"/>', desc: 'Karanlık, engel, ses, ısı, nem ve gaz senaryolarına doğru sensörü tak!' },
-      { id: 'gears', num: 2, title: 'Çarkları Döndür', cat: 'robotics', color: 'teal', svg: '<circle cx="32" cy="32" r="22" fill="url(#metalCyan)" stroke="#0f172a" stroke-width="4"/><circle cx="32" cy="32" r="8" fill="#0f172a"/>', desc: 'Metalik dişlileri yerleştir, zıt yönlü aktarım ve hız oranı kur!' },
-      { id: 'circuit', num: 3, title: 'Kısa Devre Dedektifi', cat: 'robotics', color: 'amber', svg: '<path d="M36 6L12 36h18l-4 22 24-30H32l4-22z" fill="url(#metalGold)" stroke="#78350f" stroke-width="2"/>', desc: 'Büyüyen ızgaralarda kabloları 90° döndürerek LED ampulleri yak!' },
-      { id: 'debug', num: 4, title: 'Bozuk Robot Tamirhanesi', cat: 'robotics', color: 'purple', svg: '<rect x="14" y="14" width="36" height="36" rx="10" fill="url(#metalPurple)"/><path d="M24 32h16M32 24v16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>', desc: 'Akış şemasındaki hatalı komutları bul ve doğru blokla onar!' },
-      { id: 'binary', num: 5, title: 'Gizli Piksel Şifresi', cat: 'robotics', color: 'sky', svg: '<rect x="8" y="8" width="20" height="20" rx="5" fill="url(#metalCyan)"/><rect x="36" y="8" width="20" height="20" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/><rect x="8" y="36" width="20" height="20" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/><rect x="36" y="36" width="20" height="20" rx="5" fill="url(#metalCyan)"/>', desc: '0 ve 1 ikili kodlarını çözerek gizli piksel desenlerini çiz!' },
-      { id: 'memory', num: 6, title: 'Robot Parça Avı', cat: 'robotics', color: 'rose', svg: '<rect x="10" y="12" width="28" height="36" rx="6" fill="url(#metalRose)"/><rect x="26" y="16" width="28" height="36" rx="6" fill="url(#metalSilver)" opacity="0.9"/>', desc: '6 karttan 16 karta kadar donanım ve görev eşleştirme hafıza oyunu!' },
-      { id: 'powerplant', num: 7, title: 'Enerji Santrali', cat: 'energy', color: 'emerald', svg: '<circle cx="32" cy="32" r="20" fill="url(#metalEmerald)"/><path d="M32 8v10M32 46v10M8 32h10M46 32h10" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>', desc: 'Güneş paneli ve rüzgar türbinini hizalayıp bataryayı %100 doldur!' },
-      { id: 'xray', num: 8, title: 'Robot Röntgen Dedektörü', cat: 'physics', color: 'cyan', svg: '<circle cx="28" cy="28" r="18" fill="none" stroke="url(#metalCyan)" stroke-width="6"/><line x1="42" y1="42" x2="56" y2="56" stroke="url(#metalSilver)" stroke-width="7" stroke-linecap="round"/>', desc: 'X-Ray merceğini gezdirerek arızalı parçaları bulup onar!' },
-      { id: 'friction', num: 9, title: 'Sürtünme Laboratuvarı', cat: 'physics', color: 'indigo', svg: '<rect x="8" y="22" width="48" height="20" rx="8" fill="url(#metalCyan)"/><circle cx="20" cy="46" r="8" fill="#0f172a" stroke="url(#metalSilver)" stroke-width="3"/><circle cx="44" cy="46" r="8" fill="#0f172a" stroke="url(#metalSilver)" stroke-width="3"/>', desc: 'Buz, çim, kum ve asfaltta doğru tekerlek ve güçle hedefte dur!' },
-      { id: 'drone', num: 10, title: 'Solar Tarım Dronu', cat: 'energy', color: 'lime', svg: '<rect x="20" y="26" width="24" height="14" rx="6" fill="url(#metalEmerald)"/><line x1="6" y1="20" x2="26" y2="20" stroke="#bef264" stroke-width="5" stroke-linecap="round"/><line x1="38" y1="20" x2="58" y2="20" stroke="#bef264" stroke-width="5" stroke-linecap="round"/>', desc: 'Dronu uçur, susuz ekinleri sula, şarjın bitmeden panele dön!' },
-      { id: 'nuclear', num: 11, title: 'Atom Santrali Dengecisi', cat: 'quantum', color: 'yellow', svg: '<circle cx="32" cy="32" r="8" fill="url(#metalGold)"/><ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="#fde047" stroke-width="3"/><ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(60 32 32)" fill="none" stroke="#fde047" stroke-width="3"/>', desc: 'Kontrol çubuklarını dengele, daralan yeşil bölgede temiz enerji üret!' },
-      { id: 'quantum', num: 12, title: 'Kuantum Labirenti', cat: 'quantum', color: 'fuchsia', svg: '<circle cx="22" cy="32" r="14" fill="url(#metalCyan)" opacity="0.85"/><circle cx="42" cy="32" r="14" fill="url(#metalPurple)" opacity="0.85"/>', desc: 'Mavi ve Mor fazlar arasında geçip duvarları aş ve yıldızları topla!' },
-      { id: 'greenhouse', num: 13, title: 'IoT Akıllı Sera', cat: 'energy', color: 'green', svg: '<path d="M32 54V24M32 34c-14-14-20 0-20 0s14 14 20 0zM32 28c14-14 20 0 20 0s-14 14-20 0z" fill="url(#metalEmerald)" stroke="#bbf7d0" stroke-width="2"/>', desc: 'Canlı Canvas serada nem, sıcaklık ve ışığı dengele!' }
+      { id: 'sensors', num: 1, title: 'Robotun Duyu Organları', cat: 'robotics', color: 'orange', icon: 'fa-eye', desc: 'Karanlık, engel, ses, ısı, nem ve gaz senaryolarına doğru sensörü tak!' },
+      { id: 'gears', num: 2, title: 'Çarkları Döndür', cat: 'robotics', color: 'teal', icon: 'fa-gears', desc: 'Metalik dişlileri yerleştir, zıt yönlü aktarım ve hız oranı kur!' },
+      { id: 'circuit', num: 3, title: 'Kısa Devre Dedektifi', cat: 'robotics', color: 'amber', icon: 'fa-bolt', desc: 'Büyüyen ızgaralarda kabloları 90° döndürerek LED ampulleri yak!' },
+      { id: 'debug', num: 4, title: 'Bozuk Robot Tamirhanesi', cat: 'robotics', color: 'purple', icon: 'fa-wrench', desc: 'Akış şemasındaki hatalı komutları bul ve doğru blokla onar!' },
+      { id: 'binary', num: 5, title: 'Gizli Piksel Şifresi', cat: 'robotics', color: 'sky', icon: 'fa-table-cells', desc: '0 ve 1 ikili kodlarını çözerek gizli piksel desenlerini çiz!' },
+      { id: 'memory', num: 6, title: 'Robot Parça Avı', cat: 'robotics', color: 'rose', icon: 'fa-microchip', desc: '6 karttan 16 karta kadar donanım ve görev eşleştirme hafıza oyunu!' },
+      { id: 'powerplant', num: 7, title: 'Enerji Santrali', cat: 'energy', color: 'emerald', icon: 'fa-solar-panel', desc: 'Güneş paneli ve rüzgar türbinini hizalayıp bataryayı %100 doldur!' },
+      { id: 'xray', num: 8, title: 'Robot Röntgen Dedektörü', cat: 'physics', color: 'cyan', icon: 'fa-magnifying-glass', desc: 'X-Ray merceğini gezdirerek arızalı parçaları bulup onar!' },
+      { id: 'friction', num: 9, title: 'Sürtünme Laboratuvarı', cat: 'physics', color: 'indigo', icon: 'fa-car-side', desc: 'Buz, çim, kum ve asfaltta doğru tekerlek ve güçle hedefte dur!' },
+      { id: 'drone', num: 10, title: 'Solar Tarım Dronu', cat: 'energy', color: 'lime', icon: 'fa-helicopter', desc: 'Dronu uçur, susuz ekinleri sula, şarjın bitmeden panele dön!' },
+      { id: 'nuclear', num: 11, title: 'Atom Santrali Dengecisi', cat: 'quantum', color: 'yellow', icon: 'fa-atom', desc: 'Kontrol çubuklarını dengele, daralan yeşil bölgede temiz enerji üret!' },
+      { id: 'quantum', num: 12, title: 'Kuantum Labirenti', cat: 'quantum', color: 'fuchsia', icon: 'fa-wave-square', desc: 'Mavi ve Mor fazlar arasında geçip duvarları aş ve yıldızları topla!' },
+      { id: 'greenhouse', num: 13, title: 'IoT Akıllı Sera', cat: 'energy', color: 'green', icon: 'fa-seedling', desc: 'Canlı Canvas serada nem, sıcaklık ve ışığı dengele!' }
     ];
 
     /* ==================== 1. ARKA PLAN 60 FPS PARÇACIK CANVAS ==================== */
@@ -737,14 +743,14 @@
     const bgCtx = bgCanvas.getContext('2d');
     let bgParticles = [], burstSparks = [];
     function resizeBgCanvas() { bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight; }
-    window.addEventListener('resize', resizeBgCanvas);
-    resizeBgCanvas();
-    for (let i = 0; i < 42; i++) {
-      bgParticles.push({
-        x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height,
-        r: Math.random() * 2.5 + 1, vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
-        color: i % 2 === 0 ? 'rgba(34, 211, 238, 0.35)' : 'rgba(192, 132, 252, 0.3)'
-      });
+    let ppTimer = null, xrayTimer = null, nucTimer = null, ghLoopTimer = null, ghAnimFrame = null, ppWindAnimFrame = null;
+    function stopAllTimers() {
+      clearInterval(ppTimer); ppTimer = null;
+      clearInterval(xrayTimer); xrayTimer = null;
+      clearInterval(nucTimer); nucTimer = null;
+      clearInterval(ghLoopTimer); ghLoopTimer = null;
+      if (ghAnimFrame) { cancelAnimationFrame(ghAnimFrame); ghAnimFrame = null; }
+      if (ppWindAnimFrame) { cancelAnimationFrame(ppWindAnimFrame); ppWindAnimFrame = null; }
     }
     function spawnSparks(x, y, color = '#facc15', count = 28) {
       for (let i = 0; i < count; i++) {
@@ -833,8 +839,8 @@
                class="game-card cursor-pointer bg-slate-900/95 rounded-3xl p-6 border-4 border-${g.color}-500/70 hover:border-${g.color}-400 shadow-xl flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-4">
-                <div class="w-16 h-16 rounded-2xl bg-slate-950 border-2 border-${g.color}-500/50 flex items-center justify-center p-2 shadow-inner">
-                  <svg viewBox="0 0 64 64" class="w-full h-full">${g.svg}</svg>
+                <div class="w-16 h-16 rounded-2xl bg-${g.color}-500/20 border-2 border-${g.color}-400/70 flex items-center justify-center shadow-inner">
+                  <i class="fa-solid ${g.icon} text-3xl text-${g.color}-400"></i>
                 </div>
                 <span class="text-sm font-extrabold px-3.5 py-1.5 rounded-full bg-${g.color}-500/20 text-${g.color}-300 border border-${g.color}-500/40">
                   <i class="fa-solid fa-star text-amber-400 mr-1"></i>Seviye ${done}/10
@@ -919,6 +925,12 @@
       document.getElementById('gameWrapper').classList.remove('hidden');
       document.getElementById('activeGameTag').textContent = `Oyun ${meta.num} • 10 Seviyeli Modül`;
       document.getElementById('activeGameTitle').textContent = meta.title;
+      const iconWrap = document.getElementById('activeGameIconWrap');
+      const iconEl = document.getElementById('activeGameIcon');
+      if (iconWrap && iconEl) {
+        iconWrap.className = `w-12 h-12 rounded-2xl bg-${meta.color}-500/20 border-2 border-${meta.color}-400/70 flex items-center justify-center shrink-0 shadow-inner`;
+        iconEl.className = `fa-solid ${meta.icon} text-2xl text-${meta.color}-400`;
+      }
       selectLevel(lvl);
     }
     function selectLevel(lvl) {
@@ -1289,19 +1301,40 @@
 
     /* ==================== 10. OYUN 7: ENERJİ SANTRALİ (10 SEVİYE) ==================== */
     const ppConfigs = [
-      { ang: 45, wind: false, wDir: 'east', time: 0 }, { ang: -45, wind: false, wDir: 'west', time: 0 },
-      { ang: 30, wind: true, wDir: 'east', time: 0 }, { ang: -30, wind: true, wDir: 'west', time: 0 },
-      { ang: 0, wind: true, wDir: 'north', time: 0 }, { ang: 60, wind: true, wDir: 'east', time: 30 },
-      { ang: -60, wind: true, wDir: 'west', time: 28 }, { ang: 15, wind: true, wDir: 'north', time: 25 },
-      { ang: -15, wind: true, wDir: 'east', time: 22 }, { ang: 45, wind: true, wDir: 'north', time: 18 }
+      { ang: 45, wind: false, wDir: 'east', wDeg: 90, time: 0 },
+      { ang: -45, wind: false, wDir: 'west', wDeg: 270, time: 0 },
+      { ang: 30, wind: true, wDir: 'east', wDeg: 90, time: 0 },
+      { ang: -30, wind: true, wDir: 'west', wDeg: 270, time: 0 },
+      { ang: 0, wind: true, wDir: 'north', wDeg: 0, time: 0 },
+      { ang: 60, wind: true, wDir: 'east', wDeg: 90, time: 30 },
+      { ang: -60, wind: true, wDir: 'south', wDeg: 180, time: 28 },
+      { ang: 15, wind: true, wDir: 'north', wDeg: 0, time: 25 },
+      { ang: -15, wind: true, wDir: 'west', wDeg: 270, time: 22 },
+      { ang: 45, wind: true, wDir: 'south', wDeg: 180, time: 18 }
     ];
-    let ppWindSel = 'west', ppTimeLeft = 0;
+    let ppWindSel = 'west', ppUserDeg = 270, ppTimeLeft = 0;
+    let ppWindStreaks = Array.from({ length: 14 }, () => ({
+      x: Math.random(), y: Math.random(), len: 18 + Math.random() * 18, sp: 0.015 + Math.random() * 0.018
+    }));
+    function degToCompassShort(deg) {
+      const n = ((deg % 360) + 360) % 360;
+      if (n >= 337.5 || n < 22.5) return 'K';
+      if (n >= 22.5 && n < 67.5) return 'KD';
+      if (n >= 67.5 && n < 112.5) return 'D';
+      if (n >= 112.5 && n < 157.5) return 'GD';
+      if (n >= 157.5 && n < 202.5) return 'G';
+      if (n >= 202.5 && n < 247.5) return 'GB';
+      if (n >= 247.5 && n < 292.5) return 'B';
+      return 'KB';
+    }
     function loadPowerPlantLevel(lvl) {
       const d = ppConfigs[lvl - 1];
-      document.getElementById('ppWeatherHint').textContent = `Seviye ${lvl}: Güneşi ${d.ang}° açısına çevir${d.wind ? ` ve rüzgar türbinini ${d.wDir === 'east' ? 'Doğu' : d.wDir === 'west' ? 'Batı' : 'Kuzey'} yönüne ayarla!` : '!'}`;
+      const wName = d.wDeg === 0 ? 'Kuzey (0°)' : d.wDeg === 90 ? 'Doğu (90°)' : d.wDeg === 180 ? 'Güney (180°)' : 'Batı (270°)';
+      document.getElementById('ppWeatherHint').textContent = `Seviye ${lvl}: Güneşi ${d.ang}° açısına çevir${d.wind ? ` ve rüzgar gülündeki esintiye göre yönünü ${wName} olarak ayarla!` : '!'}`;
       document.getElementById('ppSunPosBadge').textContent = `${d.ang}°`;
       document.getElementById('ppSunOrb').style.left = `${45 + d.ang * 0.5}%`;
       document.getElementById('ppAngleSlider').value = 0;
+      document.getElementById('ppWindDirBadge').textContent = d.wind ? `Rüzgar: ${degToCompassShort(d.wDeg)}` : 'Rüzgar Yok';
       document.getElementById('ppWindCard').classList.toggle('opacity-40', !d.wind);
       document.getElementById('ppWindCard').classList.toggle('pointer-events-none', !d.wind);
       document.getElementById('ppTimerBadge').classList.toggle('hidden', !d.time);
@@ -1312,6 +1345,164 @@
           if (ppTimeLeft <= 0) { clearInterval(ppTimer); sfxError(); showToast('Süre doldu!', false); loadPowerPlantLevel(lvl); }
         }, 1000);
       }
+      setTurbineDeg(270);
+      startPpWindRoseCanvas();
+    }
+    function setTurbineDeg(deg) {
+      ppUserDeg = ((parseInt(deg, 10) % 360) + 360) % 360;
+      const slider = document.getElementById('ppWindSlider');
+      if (slider) slider.value = ppUserDeg;
+      const lbl = document.getElementById('ppUserWindDeg');
+      if (lbl) lbl.textContent = `${ppUserDeg}° (${degToCompassShort(ppUserDeg)})`;
+      const map = { north: 0, east: 90, south: 180, west: 270 };
+      Object.entries(map).forEach(([k, v]) => {
+        const btn = document.getElementById(`turb-${k}`);
+        if (!btn) return;
+        const active = Math.abs(ppUserDeg - v) <= 15 || (v === 0 && ppUserDeg >= 345);
+        btn.className = active
+          ? 'sb-btn min-h-[44px] rounded-xl font-extrabold text-xs border-2 border-white bg-teal-400 text-slate-950'
+          : 'sb-btn min-h-[44px] rounded-xl font-bold text-xs border-2 border-teal-500/40 bg-slate-900 text-teal-300';
+      });
+      updatePowerPlant();
+    }
+    function windDegDiff(a, b) {
+      const diff = Math.abs(((a - b) % 360 + 540) % 360 - 180);
+      return diff;
+    }
+    function startPpWindRoseCanvas() {
+      const c = document.getElementById('ppWindRoseCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      function draw() {
+        if (document.getElementById('game-powerplant').classList.contains('hidden')) return;
+        const r = c.getBoundingClientRect();
+        if (c.width !== Math.round(r.width) || c.height !== Math.round(r.height)) {
+          c.width = Math.max(220, Math.round(r.width));
+          c.height = Math.max(150, Math.round(r.height));
+        }
+        const W = c.width, H = c.height;
+        const cx = W / 2, cy = H / 2;
+        const rad = Math.min(W, H) * 0.42;
+        const d = ppConfigs[currentLevel - 1];
+        const sourceDeg = d.wDeg;
+        const diff = windDegDiff(ppUserDeg, sourceDeg);
+        const aligned = d.wind && diff <= 15;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Hareketli rüzgar çizgileri (rüzgarın geldiği yönden karşı yöne doğru)
+        if (d.wind) {
+          const travelRad = ((sourceDeg + 180 - 90) * Math.PI) / 180;
+          const dx = Math.cos(travelRad), dy = Math.sin(travelRad);
+          ctx.save();
+          ctx.strokeStyle = aligned ? 'rgba(52, 211, 153, 0.7)' : 'rgba(56, 189, 248, 0.5)';
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ppWindStreaks.forEach(s => {
+            s.x += dx * s.sp;
+            s.y += dy * s.sp;
+            if (s.x < -0.1) s.x = 1.1; if (s.x > 1.1) s.x = -0.1;
+            if (s.y < -0.1) s.y = 1.1; if (s.y > 1.1) s.y = -0.1;
+            const px = s.x * W, py = s.y * H;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + dx * s.len, py + dy * s.len);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Pusula / Rüzgar Gülü dış çemberi
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = aligned ? '#34d399' : '#14b8a6';
+        ctx.stroke();
+
+        // İç derece çizgileri
+        for (let i = 0; i < 12; i++) {
+          const a = (i * Math.PI) / 6;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * (rad - 6), Math.sin(a) * (rad - 6));
+          ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          ctx.strokeStyle = i % 3 === 0 ? '#94a3b8' : '#334155';
+          ctx.lineWidth = i % 3 === 0 ? 2 : 1;
+          ctx.stroke();
+        }
+
+        // Kardinal yönler (K, D, G, B)
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 13px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('K', 0, -rad + 14);
+        ctx.fillText('G', 0, rad - 14);
+        ctx.fillText('D', rad - 14, 0);
+        ctx.fillText('B', -rad + 14, 0);
+
+        // Gerçek rüzgar kaynağı oku (Amber / Turuncu - rüzgarın ESTİĞİ yön)
+        if (d.wind) {
+          ctx.save();
+          ctx.rotate((sourceDeg * Math.PI) / 180);
+          ctx.beginPath();
+          ctx.moveTo(0, -rad + 22);
+          ctx.lineTo(9, -6);
+          ctx.lineTo(-9, -6);
+          ctx.closePath();
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Öğrencinin çevirdiği yön ibresi (Turkuaz / Yeşil)
+        ctx.save();
+        ctx.rotate((ppUserDeg * Math.PI) / 180);
+        ctx.beginPath();
+        ctx.moveTo(0, -rad + 18);
+        ctx.lineTo(5, 14);
+        ctx.lineTo(0, 8);
+        ctx.lineTo(-5, 14);
+        ctx.closePath();
+        ctx.fillStyle = aligned ? '#34d399' : '#22d3ee';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Merkez pimi
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fill();
+        ctx.restore();
+
+        ppWindAnimFrame = requestAnimationFrame(draw);
+      }
+      ppWindAnimFrame = requestAnimationFrame(draw);
+    }
+    function updatePowerPlant() {
+      const d = ppConfigs[currentLevel - 1], a = parseInt(document.getElementById('ppAngleSlider').value, 10);
+      document.getElementById('ppAngleVal').textContent = `${a}°`;
+      document.getElementById('ppSolarVisual').style.transform = `rotate(${a}deg)`;
+      const sScore = Math.max(0, (d.wind ? 50 : 100) - Math.abs(a - d.ang) * (d.wind ? 1 : 2));
+      const diff = windDegDiff(ppUserDeg, d.wDeg);
+      const wScore = d.wind ? Math.max(0, Math.round(50 * (1 - diff / 180))) : 0;
+      const tot = Math.min(100, sScore + wScore);
+      const fill = document.getElementById('ppBatteryFill');
+      fill.style.height = `${tot}%`; fill.textContent = `${tot}%`;
+    }
+    function checkPowerPlant() {
+      const d = ppConfigs[currentLevel - 1], a = parseInt(document.getElementById('ppAngleSlider').value, 10);
+      const windOk = !d.wind || windDegDiff(ppUserDeg, d.wDeg) <= 15;
+      if (a === d.ang && windOk) {
+        clearInterval(ppTimer); showToast('Batarya %100 doldu!', true); completeLevel('powerplant', currentLevel);
+      } else { sfxError(); showToast('Güneş açısını ve rüzgar gülü yönünü kontrol et!', false); }
+    }
       setTurbineDir('west');
     }
     function setTurbineDir(dir) {
@@ -1587,8 +1778,17 @@
     }
 
     /* ==================== 16. OYUN 13: IoT AKILLI SERA (CANLI CANVAS - 10 SEVİYE) ==================== */
-    let ghState = { moist: 30, temp: 24, light: 80, pump: false, fan: false, lightAct: false, autoRule: false, growth: 0 };
+    let ghState = { moist: 30, temp: 24, light: 80, pump: false, fan: false, lightAct: false, autoRule: false, growth: 0, windDeg: 45 };
     let ghCfg = { showT: false, showL: false, dm: -2, dt: 0, dl: 0 }, ghDrops = [];
+    function getWindDirectionLabel(deg) {
+      const norm = ((deg % 360) + 360) % 360;
+      const dirs = [
+        'KUZEY', 'KUZEY-DOĞU', 'DOĞU', 'GÜNEY-DOĞU',
+        'GÜNEY', 'GÜNEY-BATI', 'BATI', 'KUZEY-BATI'
+      ];
+      const idx = Math.round(norm / 45) % 8;
+      return `${dirs[idx]} (${Math.round(norm)}°)`;
+    }
     function loadGreenhouseLevel(lvl) {
       ghCfg = {
         showT: lvl >= 4, showL: lvl >= 7,
@@ -1597,11 +1797,26 @@
       document.getElementById('ghGoalDesc').textContent = `Seviye ${lvl}: Nem${ghCfg.showT ? ' + Sıcaklık' : ''}${ghCfg.showL ? ' + Işık' : ''} dengesini sağla ve bitkiyi %100 büyüt!`;
       document.getElementById('ghTempSensorBox').classList.toggle('opacity-35', !ghCfg.showT);
       document.getElementById('ghLightSensorBox').classList.toggle('opacity-35', !ghCfg.showL);
-      ghState = { moist: Math.max(15, 42 - lvl * 2), temp: ghCfg.showT ? 32 : 24, light: ghCfg.showL ? 42 : 80, pump: false, fan: false, lightAct: false, autoRule: false, growth: 0 };
+      ghState = {
+        moist: Math.max(15, 42 - lvl * 2),
+        temp: ghCfg.showT ? 32 : 24,
+        light: ghCfg.showL ? 42 : 80,
+        pump: false, fan: false, lightAct: false, autoRule: false, growth: 0,
+        windDeg: (lvl * 35) % 360
+      };
       ghDrops = Array.from({ length: 20 }, () => ({ x: Math.random(), y: Math.random(), sp: 0.016 + Math.random() * 0.015 }));
       updateGhBtns(); renderGhUI(); startGhLoop(); startGhCanvas();
     }
-    function toggleGhActuator(k) { sfxClick(); if (k === 'pump') ghState.pump = !ghState.pump; if (k === 'fan') ghState.fan = !ghState.fan; if (k === 'light') ghState.lightAct = !ghState.lightAct; updateGhBtns(); }
+    function toggleGhActuator(k) {
+      sfxClick();
+      if (k === 'pump') ghState.pump = !ghState.pump;
+      if (k === 'fan') {
+        ghState.fan = !ghState.fan;
+        if (ghState.fan) ghState.windDeg = (ghState.windDeg + 90) % 360;
+      }
+      if (k === 'light') ghState.lightAct = !ghState.lightAct;
+      updateGhBtns();
+    }
     function toggleGhAutoRule() { sfxClick(); ghState.autoRule = !ghState.autoRule; updateGhBtns(); }
     function updateGhBtns() {
       const setB = (b, s, on, col) => {
@@ -1622,6 +1837,8 @@
       document.getElementById('ghLightVal').textContent = `${Math.round(ghState.light)}%`;
       document.getElementById('ghLightBar').style.width = `${ghState.light}%`;
       document.getElementById('ghGrowthPct').textContent = `${Math.min(100, Math.round(ghState.growth))}%`;
+      const windLabelEl = document.getElementById('ghWindRoseLabel');
+      if (windLabelEl) windLabelEl.textContent = getWindDirectionLabel(ghState.windDeg);
     }
     function startGhLoop() {
       ghLoopTimer = setInterval(() => {
@@ -1631,6 +1848,7 @@
           if (ghCfg.showL) ghState.lightAct = ghState.light < 78;
           updateGhBtns();
         }
+        ghState.windDeg = (ghState.windDeg + (ghState.fan ? 22 : 6)) % 360;
         ghState.moist = Math.max(5, Math.min(100, ghState.moist + ghCfg.dm + (ghState.pump ? 6.5 : 0)));
         if (ghCfg.showT) ghState.temp = Math.max(10, Math.min(42, ghState.temp + ghCfg.dt + (ghState.fan ? -2.6 : 0)));
         if (ghCfg.showL) ghState.light = Math.max(10, Math.min(100, ghState.light + ghCfg.dl + (ghState.lightAct ? 6.5 : 0)));
@@ -1641,6 +1859,48 @@
         renderGhUI();
         if (ghState.growth >= 100) { clearInterval(ghLoopTimer); showToast('Akıllı sera dengesi sağlandı!', true); completeLevel('greenhouse', currentLevel); }
       }, 650);
+    }
+    function drawWindRose(ctx, cx, cy, radius, deg, active) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = active ? '#38bdf8' : '#475569';
+      ctx.stroke();
+
+      // Kardinal yön çizgileri (K, D, G, B)
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (radius - 6), Math.sin(a) * (radius - 6));
+        ctx.lineTo(-Math.cos(a) * (radius - 6), -Math.sin(a) * (radius - 6));
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 9px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('K', 0, -radius + 9);
+      ctx.fillText('G', 0, radius - 9);
+      ctx.fillText('D', radius - 9, 0);
+      ctx.fillText('B', -radius + 9, 0);
+
+      // Rüzgar yönü oku
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.beginPath();
+      ctx.moveTo(0, -radius + 11);
+      ctx.lineTo(7, 4);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(-7, 4);
+      ctx.closePath();
+      ctx.fillStyle = active ? '#facc15' : '#22d3ee';
+      ctx.fill();
+      ctx.restore();
     }
     function startGhCanvas() {
       const c = document.getElementById('ghLiveCanvas'), ctx = c.getContext('2d');
@@ -1674,6 +1934,7 @@
         ctx.save(); ctx.translate(W - 40, 42); ctx.rotate(ang); ctx.fillStyle = ghState.fan ? '#38bdf8' : '#64748b';
         for (let i = 0; i < 3; i++) { ctx.rotate((Math.PI * 2) / 3); ctx.fillRect(-3, -14, 6, 14); }
         ctx.restore();
+        drawWindRose(ctx, 48, 48, 30, ghState.windDeg, ghState.fan);
         ghAnimFrame = requestAnimationFrame(draw);
       }
       ghAnimFrame = requestAnimationFrame(draw);
