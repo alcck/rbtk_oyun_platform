@@ -1,0 +1,41 @@
+
+  // 13. QUANTUM
+  quantum(el, lvl) {
+    let phase = 'blue', pos = 0;
+    const maps = [
+      ['S','B','P','G'],
+      ['S','P','B','P','G'],
+      ['S','B','B','P','B','G']
+    ][lvl];
+    const draw = () => {
+      el.innerHTML = `<h2>🌀 Kuantum Süperpozisyon Labirenti</h2><div class="mission">Kuantum anahtarıyla <b>Mavi</b> ve <b>Mor</b> evren arasında geçiş yap. Sadece aktif renkteki engelden geçebilirsin!</div>
+        <div class="panel" style="text-align:center;margin-bottom:14px;">
+          <button class="btn-big ${phase==='blue'?'':'purple'}" onclick="window._qSw()">🔄 Evren Değiştir (Aktif: ${phase==='blue'?'MAVİ':'MOR'})</button>
+        </div>
+        <div class="flex-row">${maps.map((t,i)=>{
+          let cls = 'cell'; if (t==='S') cls+=' start'; if (t==='G') cls+=' goal'; if (t==='B') cls+=' wall-blue'; if (t==='P') cls+=' wall-purple';
+          return `<div class="${cls}" style="width:90px;height:90px;">${pos===i?'🤖':(t==='G'?'⭐':(t==='B'?'🔵':(t==='P'?'🟣':'🚀')))}</div>`;
+        }).join('')}</div>
+        <div class="flex-row" style="margin-top:16px;"><button class="btn-big green" onclick="window._qStep()">İleri Adım At →</button></div>
+        <div class="status-msg" id="status-msg">Yıldıza ulaşmak için doğru evrene geç ve ilerle.</div>`;
+    };
+    draw();
+    window._qSw = () => { phase = phase==='blue'?'purple':'blue'; beep(700, 0.08); draw(); };
+    window._qStep = () => {
+      const next = pos + 1;
+      if (next >= maps.length) return;
+      const cell = maps[next];
+      if ((cell === 'B' && phase !== 'blue') || (cell === 'P' && phase !== 'purple')) {
+        playErr(); return setStatus('Duvara çarptın! Önce doğru paralel evrene geçiş yap.', 'err');
+      }
+      pos = next; beep(520, 0.08); draw();
+      if (maps[pos] === 'G') { setStatus('Harika! Kuantum süperpozisyonuyla yıldıza ulaştın!', 'ok'); saveWin('quantum', lvl); }
+    };
+  }
+};
+
+updateStars();
+renderGrid();
+</script>
+</body>
+</html>
